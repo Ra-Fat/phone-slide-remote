@@ -1,0 +1,19 @@
+appId: io.github.phone-as-remote
+productName: Phone as Remote
+directories:
+  output: release
+files:
+  - out/**
+  - dist-electron/**
+  - package.json
+npmRebuild: false
+electronLanguages: [en-US]
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Phone-as-Remote-Setup-${version}.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+publish: null
