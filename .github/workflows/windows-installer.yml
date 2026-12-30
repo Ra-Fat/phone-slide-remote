@@ -3,6 +3,7 @@ name: Windows installer
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -39,3 +40,30 @@ jobs:
           name: Phone-as-Remote-Setup
           path: release/Phone-as-Remote-Setup-*.exe
           if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Phone-as-Remote-Setup
+      - name: Publish the installer
+        run: |
+          file="Phone-as-Remote-Setup-${TAG#v}.exe"
+          test -f "$file"
+          kind=--latest
+          notes="Download **$file** below and open it on a Windows PC."
+          case "$TAG" in *-*)
+            kind=--prerelease
+            notes="Test version. $notes It has not been tested with PowerPoint on Windows yet."
+          esac
+          notes="$notes"$'\n\n'"The installer is not signed, so Windows may show a warning. Click **More info**, then **Run anyway**."
+          gh release create "$TAG" "$file" --verify-tag --title "Phone as Remote ${TAG#v}" --notes "$notes" $kind

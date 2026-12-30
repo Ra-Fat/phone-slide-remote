@@ -10,7 +10,8 @@ No account, and nothing to install on the phone.
 
 ## Install (Windows)
 
-1. Download `Phone-as-Remote-Setup-1.0.0.exe` from this project's Releases page and open it.
+1. Download the newest `Phone-as-Remote-Setup` file from the
+   [Releases page](https://github.com/Ra-Fat/phone-slide-remote/releases) and open it.
 2. Windows may say **"Windows protected your PC"**. This appears because the installer is not signed, which
    costs money every year. If you downloaded it from this project's Releases page, click **More info**, then
    **Run anyway**.

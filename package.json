@@ -1,6 +1,6 @@
 {
   "name": "phone-as-remote",
-  "version": "1.0.0",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "Turn a phone into a remote control for your PC",
   "license": "MIT",
