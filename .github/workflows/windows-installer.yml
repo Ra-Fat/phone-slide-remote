@@ -1,0 +1,41 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run dist:win
+      - name: Install the app and check that it starts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = Get-Item release/Phone-as-Remote-Setup-*.exe
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter "Phone as Remote.exe" | Select-Object -First 1
+          if (-not $app) { throw "The app was not installed" }
+          Start-Process $app.FullName
+          $page = Invoke-WebRequest "http://127.0.0.1:4321/remote/" -MaximumRetryCount 15 -RetryIntervalSec 2
+          if ($page.Content -notmatch "Phone as Remote") { throw "The phone page did not load" }
+          Write-Output "Installed and started: $($app.FullName)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Phone-as-Remote-Setup
+          path: release/Phone-as-Remote-Setup-*.exe
+          if-no-files-found: error
